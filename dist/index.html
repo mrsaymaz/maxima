@@ -37,9 +37,7 @@
     <link rel="stylesheet" href="controls.css" />
     <link rel="stylesheet" href="ui-polish.css" />
     <link rel="stylesheet" href="brand.css" />
-    <script type="importmap">
-      { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/" } }
-    </script>
+    <style>.boot-fail{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:#102d31;color:#f4fbf7;font:16px/1.45 system-ui,-apple-system,sans-serif;text-align:center}.boot-fail[hidden]{display:none}.boot-fail div{max-width:420px}.boot-fail h2{margin:0 0 10px;font-size:22px}.boot-fail p{margin:0 0 14px}.boot-fail pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;opacity:.7;margin:0 0 16px}.boot-fail button{border:0;border-radius:999px;padding:12px 22px;font:700 16px system-ui,sans-serif;background:#ffd25a;color:#102d31}</style>
   </head>
   <body>
     <div id="world" aria-label="3D creature sanctuary"></div>
@@ -87,6 +85,6 @@
       ><span></span>
     </div>
     <script src="config.js"></script>
-    <script type="module" src="corridor-app.js"></script>
+    <div class="boot-fail" id="boot-fail" hidden role="alert"><div><h2>solMaxima could not start</h2><p></p><pre></pre><button type="button" onclick="location.reload()">Try again</button> <button type="button" style="background:transparent;color:#f4fbf7;box-shadow:inset 0 0 0 2px #f4fbf7" onclick="document.getElementById('boot-fail').hidden=true">Continue anyway</button></div></div><script>/* Start-up guard: small patches for older phones, and a clear message instead of a blank screen. */(function(){var d=function(o,k,v){if(o&&!o[k])try{Object.defineProperty(o,k,{value:v,writable:true,configurable:true});}catch(e){}};var at=function(n){n=Math.trunc(n)||0;if(n<0)n+=this.length;return n<0||n>=this.length?undefined:this[n];};var fl=function(f,t){for(var i=this.length-1;i>=0;i--)if(f.call(t,this[i],i,this))return this[i];};var fli=function(f,t){for(var i=this.length-1;i>=0;i--)if(f.call(t,this[i],i,this))return i;return -1;};var TA=Object.getPrototypeOf(Int8Array.prototype);[Array.prototype,String.prototype,TA].forEach(function(p){d(p,"at",at);});[Array.prototype,TA].forEach(function(p){d(p,"findLast",fl);d(p,"findLastIndex",fli);});d(Object,"hasOwn",function(o,k){return Object.prototype.hasOwnProperty.call(o,k);});d(window,"structuredClone",function(v){return v===undefined?v:JSON.parse(JSON.stringify(v));});var box=document.getElementById("boot-fail"),ready=false,seen=0;function fail(msg,detail){if(ready)return;box.querySelector("p").textContent=msg;box.querySelector("pre").textContent=detail||"";box.hidden=false;}window.solMaximaBootFail=fail;try{if(!document.createElement("canvas").getContext("webgl2"))fail("This phone or browser cannot show the 3D world.","WebGL 2 is missing. Update the phone's software, or open the game in Chrome or Safari.");}catch(e){}window.addEventListener("error",function(e){fail("Something went wrong while the game was loading.",(e.error&&e.error.message)||e.message||"");});window.addEventListener("unhandledrejection",function(e){var r=e.reason;fail("Something went wrong while the game was loading.",String(r&&r.message||r||""));});var poll=setInterval(function(){if(document.querySelector("#world canvas")&&window.solMaximaLoaded){if(++seen>=8){ready=true;clearInterval(poll);}}},1000);setTimeout(function(){if(!window.solMaximaLoaded||!document.querySelector("#world canvas"))fail("Loading is taking too long.","Check the internet connection, then try again.");},60000);})();</script><script defer src="solmaxima.bundle.js?v=1a29fd051aec" onerror="window.solMaximaBootFail&&solMaximaBootFail('The game file could not load.','Check the internet connection, then try again.')"></script>
   </body>
 </html>

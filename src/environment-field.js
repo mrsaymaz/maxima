@@ -174,20 +174,12 @@ export function makeEnvironmentField(e) {
       ),
       clearance = environmentClearance(x, z);
     if (solid && clearance - r < Math.max(3.2, composedHalfWidth(z)) + 0.3) return false;
-    if (!batches.has(key)) batches.set(key, { c, role, detail, p: [], n: [], color: [], uv: [], flex: [] });
-    const b = batches.get(key),
-      v = new T.Vector3(),
-      n = new T.Vector3(),
-      a = geo.attributes;
-    for (let i = 0; i < a.position.count; i++) {
-      v.fromBufferAttribute(a.position, i).applyMatrix4(matrix);
-      n.fromBufferAttribute(a.normal, i).applyNormalMatrix(normalMatrix);
-      b.p.push(v.x, v.y, v.z);
-      b.n.push(n.x, n.y, n.z);
-      b.color.push(a.color.getX(i), a.color.getY(i), a.color.getZ(i));
-      b.uv.push(a.uv.getX(i), a.uv.getY(i));
-      b.flex.push(flex * smooth(a.position.getY(i) / Math.max(0.1, geo.boundingBox.max.y)));
-    }
+    // Placements are recorded here and written once into exactly sized typed arrays below (0.76.0): growing
+    // plain number arrays for ~1.4 million vertices took over 200 MB while the valley was built, too much for phones.
+    if (!batches.has(key)) batches.set(key, { c, role, detail, items: [], count: 0 });
+    const b = batches.get(key);
+    b.items.push({ geo, m: matrix.clone(), nm: normalMatrix.clone(), flex });
+    b.count += geo.attributes.position.count;
     placements.push({
       kind,
       feature,
@@ -452,15 +444,45 @@ export function makeEnvironmentField(e) {
   }
   let triangles = 0;
   for (const b of batches.values()) {
+    const N = b.count,
+      P = new Float32Array(N * 3),
+      Nm = new Float32Array(N * 3),
+      C = new Float32Array(N * 3),
+      U = new Float32Array(N * 2),
+      F = new Float32Array(N),
+      v = new T.Vector3(),
+      n = new T.Vector3();
+    let o = 0;
+    for (const it of b.items) {
+      const a = it.geo.attributes,
+        top = Math.max(0.1, it.geo.boundingBox.max.y);
+      for (let i = 0; i < a.position.count; i++, o++) {
+        v.fromBufferAttribute(a.position, i).applyMatrix4(it.m);
+        n.fromBufferAttribute(a.normal, i).applyNormalMatrix(it.nm);
+        P[o * 3] = v.x;
+        P[o * 3 + 1] = v.y;
+        P[o * 3 + 2] = v.z;
+        Nm[o * 3] = n.x;
+        Nm[o * 3 + 1] = n.y;
+        Nm[o * 3 + 2] = n.z;
+        C[o * 3] = a.color.getX(i);
+        C[o * 3 + 1] = a.color.getY(i);
+        C[o * 3 + 2] = a.color.getZ(i);
+        U[o * 2] = a.uv.getX(i);
+        U[o * 2 + 1] = a.uv.getY(i);
+        F[o] = it.flex * smooth(a.position.getY(i) / top);
+      }
+    }
+    b.items = null;
     const g = new T.BufferGeometry();
     for (const [name, array, size] of [
-      ['position', b.p, 3],
-      ['normal', b.n, 3],
-      ['color', b.color, 3],
-      ['uv', b.uv, 2],
-      ['environmentFlex', b.flex, 1],
+      ['position', P, 3],
+      ['normal', Nm, 3],
+      ['color', C, 3],
+      ['uv', U, 2],
+      ['environmentFlex', F, 1],
     ])
-      g.setAttribute(name, new T.Float32BufferAttribute(array, size));
+      g.setAttribute(name, new T.BufferAttribute(array, size));
     g.computeBoundingBox();
     g.computeBoundingSphere();
     const mesh = new T.Mesh(g, materials[b.role]);
@@ -469,7 +491,7 @@ export function makeEnvironmentField(e) {
     mesh.castShadow = ['bark', 'masonry', 'timber'].includes(b.role);
     mesh.receiveShadow = true;
     chunks.get(b.c).add(mesh);
-    triangles += b.p.length / 9;
+    triangles += N / 3;
   }
   for (const geo of geometryCache.values()) geo.dispose();
   root.userData = {

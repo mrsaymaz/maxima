@@ -20,6 +20,9 @@ test('the compressed set is at least 70% smaller than the sources and every file
  assert.equal(total,report.runtimeBytes);assert.ok(total<report.sourceBytes*.3,`${total} of ${report.sourceBytes}`);
 });
 test('the decoders and transcoder ship with the game and are cached for offline play',()=>{const shell=JSON.parse(fs.readFileSync('dist/offline-shell.json')).files;
- for(const f of['vendor/loaders/KTX2Loader.js','vendor/libs/meshopt_decoder.module.js','vendor/libs/basis/basis_transcoder.js','vendor/libs/basis/basis_transcoder.wasm','creature-web-assets.js'])assert.ok(shell.includes(f),f);
+ // 0.76.0: the game page runs one bundle, which holds KTX2Loader, the meshopt decoder and the creature map; the Basis
+ // transcoder is fetched by KTX2Loader at run time, so it is cached as its own files.
+ for(const f of['solmaxima.bundle.js','vendor/libs/basis/basis_transcoder.js','vendor/libs/basis/basis_transcoder.wasm'])assert.ok(shell.includes(f),f);
+ const bundle=fs.readFileSync('dist/solmaxima.bundle.js','utf8');for(const name of['KTX2Loader','MeshoptDecoder','creatures-web/'])assert.ok(bundle.includes(name),'the bundle holds '+name);
  assert.equal(compressedModelsReady(),false,'without a renderer or WebGL, the game keeps loading the source models');assert.equal(configureModelDecoders(null),false);
 });

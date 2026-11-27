@@ -38,6 +38,8 @@ for(const f of [...modules].sort())await emit(f,'js');
 for(const f of [...styles].sort())await emit(f,'css');
 for(const f of [...classic].sort())await emit(f,null);
 for(const f of PAGES)await emit(f,null);
+// 0.76.0: the game page runs one bundle (see scripts/bundle-page.mjs); the modules stay for the preview pages.
+{const{bundlePage}=await import('./bundle-page.mjs');const b=await bundlePage(SRC,OUT);written.add(b.file);console.log(`Bundled the game page: ${b.file} ${(b.bytes/1024).toFixed(0)} KB.`);}
 fs.rmSync(path.join(OUT,'vendor'),{recursive:true,force:true});fs.cpSync(path.join(SRC,'vendor'),path.join(OUT,'vendor'),{recursive:true});
 for(const f of fs.readdirSync(OUT))if(/\.(js|css|html)$/.test(f)&&!written.has(f)){fs.rmSync(path.join(OUT,f));console.log('removed stale dist/'+f);}
 console.log(`Built ${modules.size} modules, ${styles.size} stylesheets, ${classic.size} classic scripts and ${PAGES.length} pages: ${(before/1024).toFixed(0)} KB source → ${(after/1024).toFixed(0)} KB.`);
