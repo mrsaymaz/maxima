@@ -10,9 +10,10 @@ import {fileURLToPath} from 'node:url';
 const DIST=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..','dist');
 const PREVIEWS=new Set(['environment-preview.js','partner-preview.js','task-preview.js','sw.js']);
 export function shellFiles(dist=DIST){
- const top=fs.readdirSync(dist).filter(f=>/\.(js|css)$/.test(f)&&!PREVIEWS.has(f)).sort();
+ // The page runs one bundle (solmaxima.bundle.js) plus config.js; the separate modules are not cached.
+ const top=fs.readdirSync(dist).filter(f=>f.endsWith('.css')||f==='config.js'||f==='solmaxima.bundle.js').sort();
  const walk=dir=>fs.readdirSync(path.join(dist,dir),{withFileTypes:true}).flatMap(d=>d.isDirectory()?walk(path.join(dir,d.name)):[path.join(dir,d.name)]);
- const vendor=walk('vendor').filter(f=>f.endsWith('.js')),fonts=walk('assets/fonts').filter(f=>/\.(woff2?|ttf|otf)$/.test(f)),icons=walk('icons');
+ const vendor=[],fonts=walk('assets/fonts').filter(f=>/\.(woff2?|ttf|otf)$/.test(f)),icons=walk('icons');
  return['./','index.html','manifest.webmanifest','icon.svg','data/lesson-catalog.json',...top,...vendor,...fonts,...icons].map(f=>f.split(path.sep).join('/'));
 }
 export function shellHash(files,dist=DIST){

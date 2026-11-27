@@ -10,7 +10,8 @@ test('app shell helpers are inert without browser APIs (tests, old browsers, pla
 test('offline shell list and hash are current, and the worker carries the hash',()=>{
  const shell=JSON.parse(read('offline-shell.json')),files=shellFiles();
  assert.deepEqual(shell.files,files);assert.equal(shell.hash,shellHash(files));assert.ok(read('sw.js').includes(`const SHELL_HASH='${shell.hash}';`));
- for(const f of['./','index.html','manifest.webmanifest','corridor-app.js','app-shell.js','data/lesson-catalog.json','vendor/three.module.min.js'])assert.ok(files.includes(f),f);
+ for(const f of['./','index.html','manifest.webmanifest','solmaxima.bundle.js','config.js','data/lesson-catalog.json'])assert.ok(files.includes(f),f);
+ for(const f of['corridor-app.js','vendor/three.module.min.js'])assert.ok(!files.includes(f),'the page runs the bundle, so '+f+' is not cached separately');
  assert.ok(!files.includes('sw.js'),'the worker never caches itself');for(const f of files)if(f!=='./')assert.ok(fs.existsSync(path.join(dist,f)),f);
 });
 test('manifest makes solMaxima installable full screen with real icons',()=>{

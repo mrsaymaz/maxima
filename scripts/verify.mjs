@@ -14,7 +14,11 @@ for(const partner of['gryffindor','ravenclaw','slytherin'])for(let i=0;i<11;i++)
 const data=JSON.parse(readFileSync('dist/data/units.json'));for(const g of data.grades)for(const u of g.units)for(const v of u.vocabulary)if(v.picture&&!existsSync('dist/'+v.picture))throw Error('Missing picture '+v.picture);
 const expeditionData=JSON.parse(readFileSync('dist/data/expedition-language.json'));if(expeditionData.units.length!==44)throw Error('Expected 44 expedition units');
 for(const u of expeditionData.units){for(const key of ['vocabulary','descriptions','sentences','questions','gaps','repairs','categories'])if(!u[key]?.length)throw Error('Missing '+u.id+' '+key);for(const v of u.vocabulary)if(v.picture&&!existsSync('dist/'+v.picture))throw Error('Missing expedition picture '+v.picture);}
-if(!readFileSync('dist/index.html','utf8').includes('src="corridor-app.js"'))throw Error('Wrong game entry');
+// The page runs the bundle of corridor-app.js and its modules; it must be built from the current modules.
+{const{bundleHash,BUNDLE}=await import('./bundle-hash.mjs');const html=readFileSync('dist/index.html','utf8'),hash=bundleHash();
+ if(!html.includes(`src="${BUNDLE}?v=${hash}"`))throw Error('Wrong game entry or stale bundle: run npm run bundle');
+ if(!existsSync('dist/'+BUNDLE)||!readFileSync('dist/'+BUNDLE,'utf8').slice(0,300).includes(`bundle of sources ${hash}`))throw Error('Stale dist/'+BUNDLE+': run npm run bundle');
+ if(/type="importmap"|type="module"/.test(html))throw Error('index.html must load the classic bundle, not modules (older phones lack import maps)');}
 if(readFileSync('dist/corridor-app.js','utf8').includes('task-panel'))throw Error('Language task panel remains in the active app');
 if(existsSync('dist/qa'))throw Error('Internal UI captures must not be deployed');
 verifyRuntimeRigs();

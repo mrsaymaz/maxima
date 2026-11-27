@@ -1,18 +1,20 @@
 # solMaxima · by Mr. Saymaz
 
-Version 0.63.0 · Levels
+Version 0.64.0 · Phones
 
 ## Netlify deployment
 
 The game is prebuilt: `dist/index.html`, local modules, all creature assets and language packs ship in this source package. `npm run build` validates that output; it does not compile or recreate a missing `dist` directory.
 
-**Manual upload (recommended):** use `solMaxima-v0.63.0-Netlify-Drop.zip`. Extract it into a folder and upload the folder whose immediate contents include `index.html`, `corridor-app.js`, `assets` and `data` to the site's manual deploy dropzone. Its configuration publishes the current directory (`.`), and its small build command only checks that the prebuilt entry files are present. Do not select an outer folder containing only another Maxima folder.
+**Manual upload (recommended):** use `solMaxima-v0.64.0-Netlify-Drop.zip`. Extract it into a folder and upload the folder whose immediate contents include `index.html`, `corridor-app.js`, `assets` and `data` to the site's manual deploy dropzone. Its configuration publishes the current directory (`.`), and its small build command only checks that the prebuilt entry files are present. Do not select an outer folder containing only another Maxima folder.
 
 **Repository deployment:** use the complete source package. Put `package.json`, `netlify.toml`, `scripts` and `dist` together at the repository root. Leave Netlify's base/package directory unset (repository root), use build command `npm run build` and publish directory `dist`. Commit the whole prebuilt `dist` folder. If the project is deliberately in a subfolder, set the base directory to that folder. The source `netlify.toml` declares the command and publish directory explicitly.
 
 Both packages contain identical gameplay files. Deploying to the same site preserves browser saves; a new site address has separate browser storage.
 
 ## Runner paths (the game)
+
+**0.64.0:** starts on more phones and uses less memory: one bundled script instead of about 150 modules (no import map, so iPhones before iOS 16.4 work), a message when the game cannot start, scenery built with far less memory, and smaller creature textures on phones. After changing a module, run `npm run bundle`. See `docs/RELEASE-v0.64.0.md`.
 
 **0.63.0:** the creature's stage is called a Level everywhere ("LvL" where space is tight: the status badge, team cards and evolution banner). See `docs/RELEASE-v0.63.0.md`.
 
@@ -569,7 +571,7 @@ The environment uses real WebGL geometry, perspective lighting and shadows, with
 
 ## Source and checks
 
-The active entry is `dist/corridor-app.js`. Corridor progression/checkpoints are in `expedition.js`; traversal definitions and support surfaces are in `traversal-layout.js`, wallet/checkpoint migration in `traversal.js`, traversal geometry in `traversal-props.js`; trial definitions / shared motion in `path-trials-layout.js`, physical trial control in `path-trials.js`, and trial geometry in `path-trial-props.js`; path-combat rules in `path-combat.js`, shared rival/gate geometry in `path-enemy-props.js`, Brambleguard and Mistcap in `enemy-species.js`, and additive creature attack poses in `partner-attack.js`; world-mounted activity layout, geometry, text projection and accepted-piece animation are in `world-mechanisms.js`; enclosed cliff and obstacle assets are in `corridor-geometry.js`; geometry and props in `trail-world.js` and `trail-props.js`; routes and collision movement in `trail-layout.js` and `trail-nav.js`; task generation and incremental responses in `trail-tasks.js`. Shared creature, camera and evolution code is retained. `corridor.css` and `mechanisms.css` extend the existing styles. The previous app modules remain as migration/reference source and are not the page entry.
+The active entry is `dist/corridor-app.js` (the page runs it bundled as `dist/solmaxima.bundle.js`; rebuild with `npm run bundle`). Corridor progression/checkpoints are in `expedition.js`; traversal definitions and support surfaces are in `traversal-layout.js`, wallet/checkpoint migration in `traversal.js`, traversal geometry in `traversal-props.js`; trial definitions / shared motion in `path-trials-layout.js`, physical trial control in `path-trials.js`, and trial geometry in `path-trial-props.js`; path-combat rules in `path-combat.js`, shared rival/gate geometry in `path-enemy-props.js`, Brambleguard and Mistcap in `enemy-species.js`, and additive creature attack poses in `partner-attack.js`; world-mounted activity layout, geometry, text projection and accepted-piece animation are in `world-mechanisms.js`; enclosed cliff and obstacle assets are in `corridor-geometry.js`; geometry and props in `trail-world.js` and `trail-props.js`; routes and collision movement in `trail-layout.js` and `trail-nav.js`; task generation and incremental responses in `trail-tasks.js`. Shared creature, camera and evolution code is retained. `corridor.css` and `mechanisms.css` extend the existing styles. The previous app modules remain as migration/reference source and are not the page entry.
 
 Run `npm test` for checks and `npm run build` to verify the prepared dist folder. All runtime dependencies are local. The scripts folder includes reproducible language import and creature animation preparation; original source archives are needed only to regenerate assets, not to play or deploy.
 

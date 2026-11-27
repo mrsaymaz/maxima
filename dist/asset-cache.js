@@ -20,6 +20,19 @@ export class AssetCache{
 export const formKey=(partner,level)=>JSON.stringify([partner,level]);
 export function createFormCache(load){return new AssetCache({load:(key,options)=>{const[partner,level]=JSON.parse(key);return load(level,partner,options);},clone:cloneForm,dispose:form=>disposeResources(form.model,{closeImages:true}),limit:2});}
 export async function acquireForm(cache,key){const lease=await cache.acquire(key);return attachLease(lease.value,lease.release);}
+// Phones draw a creature a few hundred pixels tall, so a 1024-pixel texture looks the same there and takes a
+// quarter of the memory of the 2048-pixel original (about 5 MB instead of 21 MB once decoded). The files are
+// unchanged; the texture is redrawn smaller right after loading, before it reaches the graphics chip.
+export function textureCap(){try{const s=globalThis.screen,n=globalThis.navigator;if(!s||typeof document==='undefined')return 0;return Math.min(s.width,s.height)<=600||(n?.deviceMemory>0&&n.deviceMemory<=4)?1024:0;}catch{return 0;}}
+export function capTextures(root,cap=textureCap()){
+ if(!cap||!root?.traverse||typeof document==='undefined')return 0;let count=0;const seen=new Set();
+ root.traverse(o=>{for(const m of [].concat(o.material||[]))for(const key of['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap']){
+  const t=m?.[key],img=t?.image;if(!img||seen.has(t))continue;seen.add(t);const w=img.width,h=img.height;if(!(Math.max(w,h)>cap))continue;
+  const k=cap/Math.max(w,h),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+  const g=c.getContext('2d');if(!g)continue;g.imageSmoothingQuality='high';g.drawImage(img,0,0,c.width,c.height);img.close?.();t.image=c;t.needsUpdate=true;count++;
+ }});
+ return count;
+}
 export async function loadGLTF(url,{signal,timeout=20000,retries=1}={}){
  for(let attempt=0;;attempt++){
   if(signal?.aborted)throw new DOMException('Loading cancelled','AbortError');
@@ -28,7 +41,7 @@ export async function loadGLTF(url,{signal,timeout=20000,retries=1}={}){
    const finish=(error,value)=>{if(settled){if(value)disposeResources(value.scene,{closeImages:true});return;}settled=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);error?reject(error):resolve(value);};
    abort=()=>{manager.abort();finish(new DOMException('Loading cancelled','AbortError'));};signal?.addEventListener('abort',abort,{once:true});
    timer=setTimeout(()=>{manager.abort();const error=new Error('Creature loading timed out. Please retry.');error.transient=true;finish(error);},timeout);
-   new GLTFLoader(manager).loadAsync(url).then(value=>finish(null,value),error=>finish(error));
+   new GLTFLoader(manager).loadAsync(url).then(value=>{try{capTextures(value.scene);}catch{}finish(null,value);},error=>finish(error));
   });}catch(error){if(signal?.aborted||attempt>=retries||error.response?.status===404)throw error;}
   finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
  }
