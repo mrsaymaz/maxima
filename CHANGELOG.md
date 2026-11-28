@@ -2,6 +2,10 @@
 
 Newest first. Each release from 0.47.0 on has full notes in [`docs/releases`](docs/releases). Design notes from 0.19–0.46 are in [`docs/history`](docs/history).
 
+## 0.76.1 · Fair play
+
+Answers can't be looked up in a translator. Text can no longer be selected, copied or opened in a long-press or right-click menu anywhere in the game (the home screen's text could be selected before), and leaving the game while a task is on screen costs that task's first-try credit: an item that was on screen while the student was away for 2 s or more (another app, such as a translator) is still accepted but counts as missed, so it earns no mastery or growth, doesn't make the task perfect and comes back for review. The translation notice from 0.72.0 is unchanged. See [release notes](docs/releases/RELEASE-v0.76.1.md).
+
 ## 0.76.0 · Phones
 
 The game starts on more phones and uses less memory. The game page now runs one bundled script instead of about 150 modules behind an import map, which iPhones only understand from iOS 16.4 (older Android browsers not at all): students on older phones saw a blank screen. Phones download 47 files at start instead of 213. A start-up guard patches a few newer JavaScript helpers for iOS 15.0–15.3 and shows "solMaxima could not start" with the reason, Try again and Continue anyway, instead of a blank screen. The valley's scenery (about 440,000 triangles) is built straight into exactly sized arrays, byte for byte the same, so the start-up memory peak is about 230 MB instead of about 380 MB. See [release notes](docs/releases/RELEASE-v0.76.0.md).

@@ -1936,8 +1936,14 @@ function submit(action) {
           ? before.round
           : null;
     if (finished !== null) {
-      const ids = itemIds(t, finished, u),
-        missed = ids.some(id => t.missed.includes(id));
+      const ids = itemIds(t, finished, u);
+      // Fair play (fair-play.js): an item that was on screen while the player left the game counts as missed:
+      // still accepted, but no mastery or growth, and it comes back for review.
+      if (globalThis.FairPlay?.taint(t.id ?? t.kind)) {
+        t.fpLooked = true;
+        for (const id of ids) if (!t.missed.includes(id)) t.missed.push(id);
+      }
+      const missed = ids.some(id => t.missed.includes(id));
       if (!missed) {
         let gained = 0,
           reviews = 0,
@@ -1963,7 +1969,7 @@ function submit(action) {
       }
     }
     if (result.complete && t.parts && t.part < t.parts) {
-      if (!t.mistakes) {
+      if (!t.mistakes && !t.fpLooked) {
         run.perfect++;
         quest('perfect');
       }
@@ -2818,6 +2824,8 @@ async function confirmStudent() {
 }
 // Browser translation (translate-guard.js): while a page translation is active the game pauses behind a notice in
 // English and Turkish, answers do not count, and the save keeps a count for the teacher.
+// Fair play: leaving the game during a task costs its first-try credit (fair-play.js); translate-guard.js keeps the notice.
+globalThis.FairPlay?.install({ game: 'solMaxima', lock: false, inPlay: () => !!task && !locked });
 let translationActive = false,
   translateGuard = null;
 function startTranslateGuard() {

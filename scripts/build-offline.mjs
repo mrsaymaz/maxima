@@ -10,8 +10,8 @@ import {fileURLToPath} from 'node:url';
 const DIST=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..','dist');
 const PREVIEWS=new Set(['environment-preview.js','partner-preview.js','task-preview.js','sw.js']);
 export function shellFiles(dist=DIST){
- // The game page runs one bundle plus config.js (0.76.0); the separate modules serve only the preview pages.
- const top=fs.readdirSync(dist).filter(f=>f.endsWith('.css')||f==='config.js'||f==='solmaxima.bundle.js').sort();
+ // The game page runs one bundle plus config.js (0.76.0) and fair-play.js (0.76.1); the separate modules serve only the preview pages.
+ const top=fs.readdirSync(dist).filter(f=>f.endsWith('.css')||f==='config.js'||f==='fair-play.js'||f==='solmaxima.bundle.js').sort();
  const walk=dir=>fs.readdirSync(path.join(dist,dir),{withFileTypes:true}).flatMap(d=>d.isDirectory()?walk(path.join(dir,d.name)):[path.join(dir,d.name)]);
  const vendor=walk('vendor/libs/basis').filter(f=>/\.(js|wasm)$/.test(f)),fonts=walk('assets/fonts').filter(f=>/\.(woff2?|ttf|otf)$/.test(f)),icons=walk('icons'),guide=walk('assets/guide').filter(f=>f.endsWith('.webp'));
  return['./','index.html','manifest.webmanifest','icon.svg','data/lesson-catalog.json',...top,...vendor,...fonts,...icons,...guide].map(f=>f.split(path.sep).join('/'));

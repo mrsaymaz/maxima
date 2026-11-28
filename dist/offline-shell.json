@@ -1,5 +1,5 @@
 {
- "hash": "a1a5562d7ee2",
+ "hash": "6371a10147b5",
  "files": [
   "./",
   "index.html",
@@ -11,6 +11,7 @@
   "config.js",
   "controls.css",
   "corridor.css",
+  "fair-play.js",
   "guardian.css",
   "guide.css",
   "juice.css",
