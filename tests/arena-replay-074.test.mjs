@@ -223,9 +223,12 @@ test('the game wiring: tickets, Ulti claim, evolutions and lives in a replay', (
   assert.match(src, /journey\(\)\.guardians\.includes\(e\.area\) && !e\.replay\)\)/, 'replays get League tickets');
   assert.match(
     src,
-    /if \(b\.tough\) claimUlti\(won\.id, info\);\s+const p = state\(\)\.pendingEvolution;/,
-    'every guardian win, rematches too, claims Ulti and then evolves',
+    /if \(b\.tough\) \{\s+const check = ultiCheck\(won\);\s+if \(check\.ok\) claimUlti\(won\.id, info\);[\s\S]{0,400}?\}\s+const p = state\(\)\.pendingEvolution;/,
+    'every guardian win, rematches too, claims Ulti when the area meets the Ulti rule (0.76.2), and then evolves',
   );
+  // 0.76.2: one Ulti rule in all of Mr. Saymaz's games: 55% of the area's items right first time on Relaxed, 65% on Challenge.
+  assert.match(src, /return save\.mode === 'challenge' \? 65 : 55;/, 'Relaxed 55%, Challenge 65%');
+  assert.match(src, /area\.ulti\.total \+= ids\.length;\s+if \(!missed\) area\.ulti\.first \+= ids\.length;/, 'each finished item counts toward the area tally');
   assert.match(
     src,
     /const replay = !!e\.replay && j\.guardians\.includes\(area\);\s+j\.level = pathLevel\(0, area, SHORT\.gates\);/,

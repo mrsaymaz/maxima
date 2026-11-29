@@ -6,6 +6,8 @@ Ulti points live only in Mr. Saymaz's English League (the tally system). solMaxi
 
 A completed area, meaning a won guardian fight at the end of a six-gate area, adds Ulti points to the student's **(grade, team)** pool. This includes practice replays (0.74.0): a won guardian rematch at the end of a replayed arena earns Ulti like the first win. The League's `deviceDailyWins`, `teamDailyCap` and `minSeconds` limit how often this counts. For example, Grade 5 Hufflepuff has its own pool, and Grade 7 Slytherin has another.
 
+From 0.76.2 the area also needs enough English answered by the student: **at least 55% of its items right first time on Relaxed, 65% on Challenge** (the same rule in all of Mr. Saymaz's games). Items looked up elsewhere (the student left the game while the task was on screen) are not first time. A win below the rule says why and claims nothing; an area started before 0.76.2 has no tally and is claimed as before.
+
 - **The team** is the creature's team (`gryffindor`, `hufflepuff`, `slytherin`, `ravenclaw`).
 - **The grade** comes from the selected lesson (unit).
 - **A named student** (0.73.0, League v11.7.0): the win counts for the student's own class grade and League team from the Roster tab, whatever creature or lesson they played, and Ulti_Log records their Class, Student ID and name.

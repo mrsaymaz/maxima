@@ -2,6 +2,10 @@
 
 Newest first. Each release from 0.47.0 on has full notes in [`docs/releases`](docs/releases). Design notes from 0.19–0.46 are in [`docs/history`](docs/history).
 
+## 0.76.2 · One Ulti rule
+
+A won area now sends Ulti to the English League only when at least 55% of its items were right first time on Relaxed, or 65% on Challenge, the same rule as in all of Mr. Saymaz's games (before, every won guardian fight did). The game keeps a first-try tally for the area across its chapters; an item that was missed, or looked up elsewhere, is not first time. A win below the rule says why ("Ulti points need 55% right first time (you got 48%)") and claims nothing. An area started before this version has no tally and is claimed as before. See [release notes](docs/releases/RELEASE-v0.76.2.md).
+
 ## 0.76.1 · Fair play
 
 Answers can't be looked up in a translator. Text can no longer be selected, copied or opened in a long-press or right-click menu anywhere in the game (the home screen's text could be selected before), and leaving the game while a task is on screen costs that task's first-try credit: an item that was on screen while the student was away for 2 s or more (another app, such as a translator) is still accepted but counts as missed, so it earns no mastery or growth, doesn't make the task perfect and comes back for review. The translation notice from 0.72.0 is unchanged. See [release notes](docs/releases/RELEASE-v0.76.1.md).

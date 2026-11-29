@@ -1944,6 +1944,11 @@ function submit(action) {
         for (const id of ids) if (!t.missed.includes(id)) t.missed.push(id);
       }
       const missed = ids.some(id => t.missed.includes(id));
+      // First-try tally for the area's Ulti rule (kept on the expedition, across its chapters).
+      const area = state();
+      area.ulti ??= { first: 0, total: 0 };
+      area.ulti.total += ids.length;
+      if (!missed) area.ulti.first += ids.length;
       if (!missed) {
         let gained = 0,
           reviews = 0,
@@ -2341,6 +2346,17 @@ function ensureTicket() {
     age = league.ticketAge(e.id);
   if (age === null) league.start(info).catch(() => {});
   else if (age > ULTI_RENEW_MS && e.index <= 1 && !e.battle) league.renew(info).catch(() => {});
+}
+// The same rule in all of Mr. Saymaz's games: a won area sends Ulti only with 55% of its items right first time
+// on Relaxed, 65% on Challenge. An area started before 0.76.2 has no tally and is claimed as before.
+function ultiNeed() {
+  return save.mode === 'challenge' ? 65 : 55;
+}
+function ultiCheck(e) {
+  const u = e?.ulti,
+    need = ultiNeed();
+  if (!u || !u.total) return { ok: true, need, pct: null };
+  return { ok: u.first / u.total >= need / 100 - 1e-9, need, pct: Math.round((100 * u.first) / u.total) };
 }
 async function claimUlti(runId, info) {
   const result = await league.claim(runId).catch(() => ({ state: 'retry' }));
@@ -3260,7 +3276,14 @@ function guardianFrame() {
       info = leagueInfo(won);
     if (winGuardian(journey(), state())) {
       persist();
-      if (b.tough) claimUlti(won.id, info);
+      if (b.tough) {
+        const check = ultiCheck(won);
+        if (check.ok) claimUlti(won.id, info);
+        else if (league.enabled)
+          showUlti({
+            text: `Ulti points need ${check.need}% right first time${save.mode === 'challenge' ? ' on Challenge' : ''} (you got ${check.pct}%). Try again for your team!`,
+          });
+      }
       const p = state().pendingEvolution;
       // Mr. Saymaz celebrates (and, after the last arena, the finale plays) before the evolution.
       afterStory(

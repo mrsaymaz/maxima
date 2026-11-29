@@ -1,6 +1,6 @@
 # solMaxima · by Mr. Saymaz
 
-Version 0.76.1 · Fair play
+Version 0.76.2 · One Ulti rule
 
 solMaxima is a 3D English-learning runner for Turkish students in Grades 5–8. A team creature runs between English gates. Correct answers open the gates and evolve the creature through Levels 0–10, and each arena ends with a guardian fight with English wards. It runs in the browser on phones, tablets and computers, installs as an app and works offline.
 
